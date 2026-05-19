@@ -1,5 +1,10 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { ClerkProvider } from "@clerk/nextjs" 
+import { Toaster } from "@/components/ui/sonner";
+import Providers from "./providers";
+import { OnboardingGuard } from "@/components/OnboardingGuard";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,12 +23,23 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
-        {children}
-      </body>
-    </html>
+    <Providers>
+      <ClerkProvider>
+        <html lang="en" suppressHydrationWarning={true}>
+          <body
+            className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+          >
+            <OnboardingGuard>
+              <SidebarProvider>
+                <Toaster />
+                <main className="w-full max-w-screen max-h-screen">
+                  {children}
+                </main>
+              </SidebarProvider>
+            </OnboardingGuard>
+          </body>
+        </html>
+      </ClerkProvider>
+    </Providers>
   );
 }
