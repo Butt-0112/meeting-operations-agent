@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@clerk/nextjs'
 import { getOrganizationalParticipants, updateOrganizationalKnowledge } from '@/lib/organizationalKnowledgeRetrieval'
+import { useRouter } from 'next/navigation'
 
 interface OrganizationalKnowledge {
   companyName?: string
@@ -280,7 +281,7 @@ const SettingsPage = () => {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [savedOnce, setSavedOnce] = useState(false)
-
+  const router = useRouter()
   const [data, setData] = useState<OrganizationalKnowledge>({
     companyName: '',
     participants: [],
@@ -293,7 +294,7 @@ const SettingsPage = () => {
   const [companyDraft, setCompanyDraft] = useState('')
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId) return router.push('/sign-in')
     const fetchData = async () => {
       try {
         const meetingData = await getOrganizationalParticipants(userId)

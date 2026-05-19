@@ -5,14 +5,14 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Upload, Type, FileText, ArrowRight } from "lucide-react";
+import { Upload, Type, FileText, ArrowRight    } from "lucide-react";
 import { processFiles } from "@/lib/processFilesUtils";
 import { useStream } from "@/hooks/useStream";
 import { meetingStreamHandler } from "@/lib/streamUtils";
  
 import { InterruptContext } from "@/InterruptContext/context";
 import { SelectParticipants } from "@/components/DisplayParticipants";
-import { getOrganizationalKnowledge, getOrganizationalParticipants } from "@/lib/organizationalKnowledgeRetrieval";
+import {  getOrganizationalParticipants } from "@/lib/organizationalKnowledgeRetrieval";
 export default function NewMeetingPage() {
   const router = useRouter();
   const { userId } = useAuth();
@@ -23,13 +23,13 @@ export default function NewMeetingPage() {
   const [file, setFile] = useState<File | null>(null);
   const [contextFile, setContextFile] = useState<{ type: string; url: string; mediaType: string; filename: string } | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [isMeetingCreated, setIsMeetingCreated] = useState({ id: 'asdfsd' })
-  const { agentSteps, setAgentSteps, setInterrupt } = useContext(InterruptContext)
+  const [error, setError] = useState<string | null>(null); 
+  const {  setAgentSteps   } = useContext(InterruptContext)
   const [participants, setParticipants ] = useState(null)
   const [selectedParticipants, setSelectedParticipants ] = useState([])
   const { stream } = useStream('/api/meetings/process')
   useEffect(()=>{
+    if(!userId) return router.push("/sign-in?redirect_url=/meetings/new")
     if(userId){
       const fetchparticipants = async()=>{
         const savedKnowledge = await getOrganizationalParticipants(userId)
@@ -97,7 +97,7 @@ export default function NewMeetingPage() {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-
+    
     // Validation
     if (!formData.title.trim()) {
       setError("Title is required");
@@ -147,9 +147,7 @@ export default function NewMeetingPage() {
       const data = await response.json();
       if (contextFile) {
         await processFiles([contextFile], data.meetingId)
-      }
-      // Redirect to processing page\
-      setIsMeetingCreated({ id: data.meetingId })
+      } 
 
       meetingStreamHandler(stream, { id: data.meetingId, userId }, setAgentSteps)
       router.push(`/meetings/${data.meetingId}/processing`);
@@ -318,10 +316,3 @@ export default function NewMeetingPage() {
       </div>
     );
   }
-  // if (isMeetingCreated.id) {
-  //   return <>
-  //     <AccordionCard />
-  //   </>
-
-  // }
- 

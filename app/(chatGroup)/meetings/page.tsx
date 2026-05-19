@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import Link from "next/link";
 import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2, Eye, FileText, X } from "lucide-react";
+import { Plus, Trash2, Eye, FileText, X, Loader } from "lucide-react";
 
 interface Meeting {
   meetingId: string;
@@ -25,7 +25,7 @@ export default function MeetingsDashboard() {
   useEffect(() => {
     if (!userId) 
     {
-     setError("Sign in to continue") 
+   
      setIsLoading(false)
       return;
     }
@@ -48,23 +48,40 @@ export default function MeetingsDashboard() {
       setIsLoading(false);
     }
   };
+const [isPending, startTransition] = useTransition();
+const [pendingIds, setPendingIds] = useState<Set<string>>(new Set());
 
-  const handleDelete = async (meetingId: string) => {
-    if (!confirm("Are you sure you want to delete this meeting?")) return;
-
+const handleDelete = (meetingId: string) => {
+  // 1. Snapshot current state in case we need to roll back
+  const previousMeetings = meetings;
+  setPendingIds((prev) => new Set(prev).add(meetingId));
+ 
+  startTransition(async () => {
     try {
       const response = await fetch(`/api/meetings/${meetingId}`, {
         method: "DELETE",
-        body: JSON.stringify({userId})
+        body: JSON.stringify({ userId }),
       });
+      
       if (!response.ok) throw new Error("Failed to delete meeting");
-
-      setMeetings(meetings.filter((m) => m.meetingId !== meetingId));
+      const data =await response.json()
+      setMeetings((prev) => prev.filter((m) => m.meetingId !== meetingId));
+      setMeetings((prev)=> [...prev, data.updated])
+      
     } catch (err: any) {
+      // 4. Revert if it fails
+      setMeetings(previousMeetings);
       setError(err.message);
       console.error(err);
+    } finally {
+        setPendingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(meetingId);
+        return next;
+      });
     }
-  };
+  });
+};
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -180,8 +197,11 @@ export default function MeetingsDashboard() {
                   <button
                     onClick={() => handleDelete(meeting.meetingId)}
                     className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                      disabled={pendingIds.has(meeting.meetingId)}
                   >
+                   {pendingIds.has(meeting.meetingId) ? <Loader className="animate-spin" /> :
                     <Trash2 className="w-5 h-5" />
+                   }
                   </button>
                 </div>
               </Card>

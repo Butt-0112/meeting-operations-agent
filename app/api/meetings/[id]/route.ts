@@ -53,9 +53,9 @@ export async function DELETE(
     await getMeeting(id, userId);
 
     // Delete meeting (soft delete by archiving)
-    await updateMeetingStatus(id, userId, "archived");
+    const updated = await updateMeetingStatus(id, userId, "archived");
 
-    return Response.json({ success: true });
+    return Response.json({ success: true, updated });
   } catch (error: any) {
     console.error("Delete meeting error:", error);
     return Response.json(

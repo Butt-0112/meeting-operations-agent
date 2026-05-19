@@ -1,19 +1,8 @@
 "use client";
-
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Users,
-  CheckCircle2,
-  AlertTriangle,
-  HelpCircle,
-  Save,
-  Loader2,
-} from "lucide-react";
-import { Timeline } from "@/components/ui/timeline";
-import { InterruptContext } from "@/InterruptContext/context";
+import { Timeline } from "@/components/ui/timeline"; 
 import { useInterruptContext } from "@/InterruptContext/state";
 
 interface Participant {
@@ -126,9 +115,8 @@ export default function MeetingResultsPage({
   }
 
   return (
-    <>
  
     <Timeline meetingId={meeting.meetingId} events={meeting.events} />
-    </>
+ 
   );
 }
