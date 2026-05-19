@@ -8,10 +8,10 @@ export const runtime = "nodejs";
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params:  Promise<{ id: string }> }
 ) {
   try {
-    const url = new URL(req.url);
+    
     const userId =  (await auth()).userId
     
     const {id} = await params;
@@ -36,7 +36,7 @@ export async function GET(
 
 export async function DELETE(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params:  Promise<{ id: string }> }
 ) {
   try {
     const url = new URL(req.url);

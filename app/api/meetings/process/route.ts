@@ -4,11 +4,10 @@
   updateMeetingState,
   updateMeetingStatus,
 } from "@/lib/dbUtils/meetingUtils";
-import { meetingOperationAgent } from "@/app/ai/MeetingOperationAgent";
-import { HumanMessage, SystemMessage } from "langchain";
+import { meetingOperationAgent } from "@/app/ai/MeetingOperationAgent"; 
 import dbConnect from "@/lib/dbUtils/dbConnection";
 import { transformEvent } from "@/types/agentUIEvents";
-import { object } from "zod";
+ 
  
 export const runtime = "nodejs";
 
@@ -98,16 +97,12 @@ export async function streamMeetingProcessing(
     }
   }
 export async function POST(
-  req: Request,
-  { params }: { params: { id: string } }
+  req: Request
 ) {
   try {
     const { id ,userId} = await req.json();
     await dbConnect();
-
-    const url = new URL(req.url);
-    // const userId = url.searchParams.get("userId");
-
+ 
     if (!userId) {
       return Response.json({ error: "Unauthorized" }, { status: 401 });
     }
