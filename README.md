@@ -1,36 +1,140 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# 🧠 AI Meeting Operations Agent
 
-## Getting Started
+An AI-powered agentic system that transforms raw meeting transcripts into structured operational insights — including decisions, action items, summaries, and risks — using multi-step reasoning and Retrieval-Augmented Generation (RAG).
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 🚀 Overview
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The **Meeting Operations Agent** is designed to simulate a real-world operations assistant that can understand meeting discussions and convert unstructured data into actionable business intelligence.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+Unlike traditional single-prompt LLM systems, this project uses a **stateful agentic workflow** to iteratively reason over meeting data and incorporate **organizational knowledge** such as company policies, project context, and domain-specific terminology.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## ✨ Key Features
 
-To learn more about Next.js, take a look at the following resources:
+- 📄 **Transcript Understanding**
+  - Processes raw meeting transcripts and extracts meaningful insights.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 🧠 **Agentic Workflow (LangGraph.js)**
+  - Multi-step reasoning with controlled state transitions.
+  - Goes beyond single-pass LLM responses.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 🔍 **Retrieval-Augmented Generation (RAG)**
+  - Injects organizational knowledge:
+    - Company policies
+    - Project details
+    - Internal terminology
+  - Enables context-aware outputs.
 
-## Deploy on Vercel
+- 📌 **Structured Output Generation**
+  - Key Decisions
+  - Action Items (with ownership)
+  - Risks & Concerns
+  - Meeting Summary
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 🏢 **Organizational Context Awareness**
+  - Adapts outputs based on internal company data.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- ⚙️ **SaaS-Ready Architecture**
+  - Modular design for scaling across multiple meetings and organizations.
+
+---
+
+## 🏗️ Architecture
+            ┌──────────────────────┐
+            │  Meeting Transcript  │
+            └─────────┬────────────┘
+                      │
+                      ▼
+            ┌──────────────────────┐
+            │   Preprocessing      │
+            │ (Chunking / Parsing) │
+            └─────────┬────────────┘
+                      │
+                      ▼
+            ┌──────────────────────┐
+            │   RAG Pipeline       │
+            │ (Vector Retrieval +  │
+            │  Org Knowledge)      │
+            └─────────┬────────────┘
+                      │
+                      ▼
+            ┌──────────────────────┐
+            │  Agentic Workflow    │
+            │   (LangGraph.js)     │
+            │  - Reasoning Steps   │
+            │  - Tool Calling      │
+            └─────────┬────────────┘
+                      │
+                      ▼
+            ┌──────────────────────┐
+            │ Structured Outputs   │
+            │ - Decisions          │
+            │ - Action Items       │
+            │ - Risks              │
+            │ - Summary            │
+            └──────────────────────┘
+
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend / API Layer**
+  - Next.js (App Router)
+
+- **AI & Agent Framework**
+  - LangChain.js
+  - LangGraph.js
+
+- **Core Concepts**
+  - Agentic Workflows
+  - Retrieval-Augmented Generation (RAG)
+  - Vector Search
+
+- **Data Handling**
+  - Structured + Unstructured Data Processing
+
+---
+
+## 🧩 How It Works
+
+1. **Input**
+   - Raw meeting transcript is provided.
+
+2. **Context Enrichment**
+   - Relevant organizational knowledge is retrieved using vector search.
+
+3. **Agent Execution**
+   - LangGraph agent processes data through multiple reasoning steps:
+     - Context analysis
+     - Decision extraction
+     - Action item identification
+     - Risk detection
+
+4. **Output Generation**
+   - Structured JSON output is generated for downstream usage.
+
+---
+
+## 📦 Example Output
+
+```json
+{
+  "summary": "Discussion focused on infrastructure planning and budget approval.",
+  "decisions": [
+    "Use Kubernetes for deployment",
+    "Proceed with cost estimation phase"
+  ],
+  "actionItems": [
+    {
+      "task": "Prepare cost breakdown",
+      "owner": "Finance Team"
+    }
+  ],
+  "risks": [
+    "Budget may exceed approved limits"
+  ]
+}
