@@ -7,12 +7,13 @@
 import { meetingOperationAgent } from "@/app/ai/MeetingOperationAgent"; 
 import dbConnect from "@/lib/dbUtils/dbConnection";
 import { transformEvent } from "@/types/agentUIEvents";
+import { auth } from "@clerk/nextjs/server";
  
  
 export const runtime = "nodejs";
 
 export async function streamMeetingProcessing(
-  meetingId: string,
+  meeting:any,  
   userId: string,
   controller: ReadableStreamController<Uint8Array>,
   existingStream?: any
@@ -20,24 +21,23 @@ export async function streamMeetingProcessing(
   const encoder = new TextEncoder();
  
 
+  const {meetingId, title, transcript, createdAt, participants} = meeting
   try {
-    // Get meeting
-    const meeting = await getMeeting(meetingId, userId);
-    
+   
     // Update status to processing
     await updateMeetingStatus(meetingId, userId, "processing");
 
     // Initialize agent state with proper typing
     const initialState: any = {
-      transcript: meeting.transcript,
+      transcript: transcript,
       organizationId: userId,
       meetingMetadata: {
-        title: meeting.title,
+        title: title,
         source: "upload" as const,
-        date: meeting.createdAt,
+        date: createdAt,
       },
       orgStructuredData:{
-        participants: meeting.participants
+        participants:participants
       }
     };
 
@@ -100,7 +100,8 @@ export async function POST(
   req: Request
 ) {
   try {
-    const { id ,userId} = await req.json();
+    const { id } = await req.json();
+    const userId = (await auth()).userId
     await dbConnect();
  
     if (!userId) {
@@ -108,12 +109,12 @@ export async function POST(
     }
 
     // Verify meeting exists
-    await getMeeting(id, userId);
+    const meeting = await getMeeting(id, userId);
 
     // Return SSE stream
     const stream = new ReadableStream({
       async start(controller) {
-        await streamMeetingProcessing(id, userId, controller);
+        await streamMeetingProcessing(meeting,  userId, controller);
       },
     });
 
